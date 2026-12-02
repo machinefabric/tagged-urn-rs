@@ -4,7 +4,7 @@
 
 ### 1. Case Handling
 - **Prefix and tag keys:** Always normalized to lowercase
-- **Unquoted values:** Normalized to lowercase
+- **Unquoted values:** Normalized to lowercase by Unicode case mapping: every letter that has a lowercase form (`ÉTÉ` is `été`, a final `Σ` is `ς`); prefixes and keys are ASCII identifiers
 - **Quoted values:** Case is preserved exactly as specified
 - Example: `cap:key=VALUE` stores the exact value `value` (lowercase)
 - Example: `cap:key="VALUE"` stores the exact value `VALUE` (preserved)
@@ -25,7 +25,7 @@ Presence or absence of the final trailing semicolon does not matter. Both `cap:k
 
 **Keys and the prefix:** an ASCII letter, then ASCII letters, digits and `-`; lowered.
 
-**Unquoted values:** any characters except `;`, `=`, `|`, `"`, `\` and whitespace; lowered.
+**Unquoted values:** any characters except `;`, `=`, `|`, `"`, `\` and whitespace; lowered by Unicode case mapping.
 
 **Quoted values:**
 - Values may be enclosed in double quotes: `key="value"`
@@ -58,7 +58,7 @@ No reserved tag names; a key is any identifier.
   - present, any value but `a`, `b` → `k!=a|b` (one value: `k!=v`)
   - present, one of `a`, `b` → `k=a|b` (one value: `k=v`)
 - The values of a set print sorted, each once
-- **Smart quoting on serialization:** a value is quoted when it holds a character a bare value cannot (`;`, `=`, `|`, `"`, `\`, whitespace), an uppercase letter, or when it begins with `*`, `?` or `!`; any other value is written bare
+- **Smart quoting on serialization:** a value is quoted when it holds a character a bare value cannot (`;`, `=`, `|`, `"`, `\`, whitespace), a letter that lowering would change (a titlecase letter such as `ǅ` among them), or when it begins with `*`, `?` or `!`; any other value is written bare
 - Examples:
   - the exact value `simple` serializes to `cap:key=simple`
   - the exact value `Has Upper` serializes to `cap:key="Has Upper"`
@@ -256,7 +256,7 @@ Forward slashes (`/`) and colons (`:`) are valid in values and treated as normal
 ## Implementation Notes
 
 - All implementations must normalize the prefix and tag keys to lowercase
-- All implementations must normalize unquoted values to lowercase
+- All implementations must normalize unquoted values to lowercase by Unicode's full lowercase mapping (Final_Sigma included), lowering a value whole where it ends
 - All implementations must preserve case in quoted values
 - All implementations must sort tags alphabetically in canonical output
 - All implementations must handle trailing semicolons consistently

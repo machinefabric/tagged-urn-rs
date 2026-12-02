@@ -497,7 +497,9 @@ impl TaggedUrn {
                             current_key
                         )));
                     } else if Self::is_valid_unquoted_value_char(c) {
-                        current_value.push(c.to_ascii_lowercase());
+                        // Collected as written; lowered whole where it ends
+                        // (`finish_value`).
+                        current_value.push(c);
                         state = ParseState::InUnquotedValue;
                     } else {
                         return Err(TaggedUrnError::InvalidCharacter(format!(
@@ -522,7 +524,7 @@ impl TaggedUrn {
                         members.push((std::mem::take(&mut current_value), false));
                         state = ParseState::ExpectingValueMember;
                     } else if Self::is_valid_unquoted_value_char(c) {
-                        current_value.push(c.to_ascii_lowercase());
+                        current_value.push(c);
                     } else {
                         return Err(TaggedUrnError::InvalidCharacter(format!(
                             "invalid character '{}' in unquoted value at position {}",
@@ -640,11 +642,25 @@ impl TaggedUrn {
         mut members: Vec<(String, bool)>,
         last: (String, bool),
     ) -> Result<Constraint, TaggedUrnError> {
+        let last = Self::lowered_if_unquoted(last);
         if members.is_empty() {
             return Self::canonicalize_value(qualifier, last.1, key, last.0);
         }
+        let mut members: Vec<(String, bool)> =
+            members.drain(..).map(Self::lowered_if_unquoted).collect();
         members.push(last);
         Self::canonicalize_set(qualifier, key, members)
+    }
+
+    /// A value as it ends: an unquoted one lowered whole by Unicode's full
+    /// lowercase mapping (`str::to_lowercase`, Final_Sigma included), so every
+    /// letter with a lowercase form is lowered; a quoted one as written.
+    fn lowered_if_unquoted((value, quoted): (String, bool)) -> (String, bool) {
+        if quoted {
+            (value, true)
+        } else {
+            (value.to_lowercase(), false)
+        }
     }
 
     /// The constraint a set of values writes:
@@ -884,13 +900,13 @@ impl TaggedUrn {
     }
 
     /// Whether a value must be quoted to read back as itself: it holds a
-    /// character a bare value cannot, an uppercase letter (a bare value is
-    /// lowered), or begins with `*`, `?` or `!` (which a bare value reads as
-    /// a sigil or a qualifier).
+    /// character a bare value cannot, lowering would change it (a bare value
+    /// is lowered by Unicode case mapping, titlecase letters such as `ǅ`
+    /// included), or it begins with `*`, `?` or `!` (which a bare value reads
+    /// as a sigil or a qualifier).
     fn needs_quoting(value: &str) -> bool {
-        value
-            .chars()
-            .any(|c| !Self::is_valid_unquoted_value_char(c) || c.is_uppercase())
+        value.chars().any(|c| !Self::is_valid_unquoted_value_char(c))
+            || value.to_lowercase() != value
             || value.starts_with(['*', '?', '!'])
     }
 
@@ -3829,6 +3845,39 @@ mod tests {
         ));
 
         for urn in [urn, symbols] {
+            assert_eq!(TaggedUrn::from_string(&urn.to_string()).unwrap(), urn);
+        }
+    }
+
+    // TEST7427: An unquoted value is lowered by Unicode case mapping, every
+    // letter with a lowercase form, and a value lowering would change prints
+    // quoted
+    #[test]
+    fn test7427_unquoted_value_lowered_by_unicode() {
+        let value = |text: &str| TaggedUrn::from_string(text).unwrap();
+        assert_eq!(value("t:k=ÉTÉ").get_tag("k"), Some(&exact("été")));
+        // Final_Sigma: a capital sigma ending a word lowers to `ς`.
+        assert_eq!(value("t:k=ΣΑΣ").get_tag("k"), Some(&exact("σας")));
+        assert_eq!(value("t:k=İ").get_tag("k"), Some(&exact("i\u{0307}")));
+
+        let quoted = value("t:k=\"ÉTÉ\"");
+        assert_eq!(quoted.get_tag("k"), Some(&exact("ÉTÉ")));
+        assert_eq!(quoted.to_string(), "t:k=\"ÉTÉ\"");
+
+        assert_eq!(value("t:k=été"), value("t:k=\"été\""));
+
+        // A titlecase letter is changed by lowering, so it is quoted.
+        let titlecase = value("t:k=\"ǅ\"");
+        assert_eq!(titlecase.get_tag("k"), Some(&exact("ǅ")));
+        assert_eq!(titlecase.to_string(), "t:k=\"ǅ\"");
+
+        for urn in [
+            value("t:k=ÉTÉ"),
+            value("t:k=ΣΑΣ"),
+            value("t:k=İ"),
+            quoted,
+            titlecase,
+        ] {
             assert_eq!(TaggedUrn::from_string(&urn.to_string()).unwrap(), urn);
         }
     }
