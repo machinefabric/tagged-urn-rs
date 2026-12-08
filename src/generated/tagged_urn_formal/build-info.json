@@ -1,12 +1,12 @@
 {
-  "build_key": "34bfe41d6b54a81853e0a4689a9b5be945b8312375801727181a2de61476597d",
+  "build_key": "c37afc1ff44f37dcdde6e1f657cec2e4c30453d0e8e919b246a3eec55e592988",
   "lean_version": "4.34.1",
   "lean_githash": "5045d0056413266e57c625dcd7c365b10e377c52",
   "bir_version": 3,
   "adapter_version": 4,
-  "lungo_version": "1.131.83",
+  "lungo_version": "1.132.0",
   "runtime_abi": 3,
-  "worker_identity": "24c7a1b6fe252fe8cb4c09f86af169d4d784700ecebadef1b55b676bcc409771",
+  "worker_identity": "a561ef74b285bd1c35aebae9b10d738e750893558d6a1ec0003dedec8dc31010",
   "input_digests": {
     "<package:lungo>/Lungo.lean": "907fc01dbbb840d774f0f22e2bf9af390d4ac57af2eca14b664034e2d13aba06",
     "<package:lungo>/Lungo/Async.lean": "5b5187ca9099ae0182b68f25078f48b8ae001497000392d662643e236c71642a",
@@ -22,7 +22,7 @@
     "<package:lungo>/Lungo/Spec/Model.lean": "5082edc39c7d67b908ab470ae61b6f97fa547b910dd0915b6f72b27ee54b90a7",
     "<package:lungo>/Lungo/Spec/State.lean": "a5a5aa8ccb208f06dd45005e5740c4e7096b1a7f8d484f6cc19d4835e816979e",
     "<package:lungo>/Lungo/Trace.lean": "f6f0735df8f533ef42e71cc5f5be73462fcac902c38f56f3d3411b28816a57bf",
-    "<package:lungo>/lakefile.toml": "57abcf8dfaafd1339335d30216342b7f7892b1cecea42ee0a9f4056673f53b73",
+    "<package:lungo>/lakefile.toml": "89c3e2467db3ad22fd266e0f0af07f38aa2c8847f9fe54c85a6e5d1322209734",
     "TaggedUrn/Constraint.lean": "2b3fbe0cfc8bf88a9f03cc6335f937caf58cda4958090773f1bc8b948af7c6ad",
     "TaggedUrn/Exec.lean": "b404ab7ea5d41c4fef79d8ac7787e7d9b8e9da630f8b271bfa56ee7e4fdba97c",
     "TaggedUrn/Join.lean": "0e9b1e6de23902bfae8ea844cf7e4d3599294b040060bcb9199873fb42e059ba",
@@ -37,9 +37,9 @@
   "project": ".",
   "link_directives": [],
   "output_digests": {
-    "assurance.json": "d50059cbd53de6da20d22af9477a19d981d2cee654239efc3aff0a4cfdea0bf2",
+    "assurance.json": "20079fb6cf0c65e1eb81a48fd8eecae10216d94eda3296d4d437edcebc2424fa",
     "externs.json": "f9284a5ccef688197990b89323b097f72b108a14298bdbafcff395321a51d9f9",
-    "manifest.json": "127e850eddd07b877192fe0c8e716d15dead6987d4c6869a5f3e9978e5a29668",
+    "manifest.json": "441fb7185fe638fc125778cf797cd5d06443ff7ff9ce5bc90728a51a6c5d344a",
     "modules/Init-Core.rs": "aedd8c212ce64038c340c32491a83469ae7d010415d55d4628c37f0efdac5c3f",
     "modules/Init-Data-Array-Basic.rs": "50b5df8b31760e244de93255624c870f9e93acd125533436901ac448f01f8e5f",
     "modules/Init-Data-ByteArray-Basic.rs": "069f7e2a4d36a9b61b5767337e69d9d2c4b0f6d711013b8ad56d065dfc4b29da",
@@ -77,7 +77,7 @@
     "modules/TaggedUrn-Urn.rs": "267df70778adc8894968d9d7d202c1327f5eaa6704df0646c5ff970b4c69e054",
     "names.json": "ce5e49e60f3409aaab36327972e7b26f4e425e51ef0584ed6f6e1b963263caba",
     "sources.json": "90446872ac85485b8d63c22b1d1d684e8732cad46f3db030e35d3650f58fb395",
-    "tagged_urn_formal.rs": "db14b72b719edc59d0d26c093140b14534579577c58354dc628fde73ff7bedb3"
+    "tagged_urn_formal.rs": "dd389e4692bb8264b80c7becb636a132639933c317271fa83f7975453adbb908"
   },
   "platform_products": []
 }
